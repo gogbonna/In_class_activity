@@ -21,16 +21,46 @@ def test_button_increments_counter():
     assert at.session_state.count == 2
 
 def test_button_decrements_counter():
-    # TODO test that the decrement button works
-    pass
+    """Test that the decrement button works and doesn't go below zero."""
+    at = AppTest.from_file("app.py").run()
+
+    # Normal decrement
+    at.session_state.count = 5
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 4
+
+    # Ensure count doesn't go below zero
+    at.session_state.count = 0
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 0
 
 def test_button_increments_counter_ten_x():
-    # TODO test that the increment button works in ten_x mode
-    pass
+    """Test that the increment button works in ten_x mode."""
+    at = AppTest.from_file("app.py").run()
+
+    # Enable 10x mode
+    at.checkbox(key="ten_x").check().run()
+    at.session_state.count = 0
+
+    at.button(key="increment").click().run()
+    assert at.session_state.count == 10
 
 def test_button_decrements_counter_ten_x():
-    # TODO test that the decrement button works in ten_x mode
-    pass
+    """Test that the decrement button works in ten_x mode and respects zero bound."""
+    at = AppTest.from_file("app.py").run()
+
+    # Enable 10x mode
+    at.checkbox(key="ten_x").check().run()
+
+    # Test 10x decrement
+    at.session_state.count = 25
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 15
+
+    # Test 10x decrement floor at zero
+    at.session_state.count = 5
+    at.button(key="decrement").click().run()
+    assert at.session_state.count == 0
 
 def test_output_text_correct():
     """Test that the text shows the correct value."""
